@@ -128,6 +128,30 @@ h1 span{ color:var(--brass-bright); }
   color:var(--brass-ink); background:var(--brass); padding:3px 7px; border-radius:20px;
 }
 
+.download-btn{
+  flex:0 0 auto;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:var(--panel, rgba(0,0,0,.35));
+  border:1px solid var(--gold, #c79a3b);
+  color:var(--gold, #c79a3b);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  padding:0;
+  transition:color .15s ease,border-color .15s ease,background .15s ease;
+}
+.download-btn:hover{
+  color:var(--gold-bright, #e0b85a);
+  border-color:var(--gold-bright, #e0b85a);
+}
+.download-btn:focus-visible{
+  outline:2px solid var(--gold-bright, #e0b85a);
+  outline-offset:2px;
+}
+.download-btn svg{width:17px;height:17px;}
 .theme-toggle{
   flex:0 0 auto; width:34px; height:34px; border-radius:50%;
   background:var(--bg-inset); border:1px solid var(--hairline); color:var(--steel-dim);
@@ -339,6 +363,15 @@ footer{ margin-top:22px; font-size:10.5px; color:var(--steel-faint); line-height
           </div>
           <p class="subtitle">Turn dice, coin, or digit rolls into a Monero-compatible seed, entirely on this device.</p>
         </div>
+        <button class="download-btn" id="download-app" type="button"
+                aria-label="Download Ember Seed Vault" title="Download this app">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v11"/>
+            <path d="m7.5 10.5 4.5 4.5 4.5-4.5"/>
+            <path d="M4 19.5h16"/>
+          </svg>
+        </button>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme">
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
             <circle cx="12" cy="12" r="4"/>
@@ -1063,6 +1096,30 @@ var MONERO_WORDLIST = ["abbey","abducts","ability","ablaze","abnormal","abort","
   updateRequirementLabel();
   calculateSeed();
 })();
+
+  // Download the exact HTML document currently running.
+  // This avoids relying on a second/local file and works from GitHub Pages or file://.
+  (function(){
+    var downloadBtn = document.getElementById("download-app");
+    if (!downloadBtn) return;
+    downloadBtn.addEventListener("click", function(){
+      try {
+        var htmlText = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        var blob = new Blob([htmlText], {type:"text/html;charset=utf-8"});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "EmberSeed_monero_gold.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      } catch(e) {
+        console.error("Download failed:", e);
+      }
+    });
+  })();
+
 </script>
 </body>
 </html>
