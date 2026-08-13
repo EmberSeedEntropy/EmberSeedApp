@@ -1264,6 +1264,236 @@ var MONERO_WORDLIST = ["abbey","abducts","ability","ablaze","abnormal","abort","
       b.classList.add(a.p[i]>=85?"score-high":a.p[i]>=70?"score-mid":"score-low");
       b.style.width=Math.max(10,a.p[i])+"%";flash(b);document.getElementById(t[i][1]).textContent=a.p[i]>=85?"No anomaly":a.p[i]>=70?"Review":"Anomaly";await wait(500)}await wait(700);var scoreEl=document.getElementById("ember-diagnostic-score");scoreEl.classList.remove("score-low","score-mid","score-high");scoreEl.classList.add(a.score>=85?"score-high":a.score>=70?"score-mid":"score-low");scoreEl.textContent=a.score+"%";document.getElementById("ember-diagnostic-rating").textContent=verdict(a.score);document.getElementById("ember-diagnostic-summary").textContent="Sample tested: "+v.length.toLocaleString()+" values. The percentage is a confidence-oriented overall assessment based on the tests performed; it is not a measurement of cryptographic entropy or proof that the source is secure.";result.hidden=false;result.scrollIntoView({behavior:"smooth",block:"start"});run.disabled=false});
 })();
+();
 </script>
+
+<!-- ChatGPT SOURCE INPUT LAYER - diagnostics unchanged -->
+<style>
+  #chatgptSourceInput {
+    margin: 14px 0;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.18);
+  }
+
+  #chatgptSourceInput .source-title {
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  #chatgptSourceInput .source-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  #chatgptSourceInput button {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  #chatgptSourceInput button.active {
+    font-weight: 700;
+  }
+
+  #chatgptPasteStatus {
+    margin-top: 8px;
+    font-size: .9em;
+    opacity: .85;
+  }
+</style>
+
+<div id="chatgptSourceInput">
+  <div class="source-title">DATA SOURCE</div>
+
+  <div class="source-buttons">
+    <button type="button" data-chatgpt-source="random">Random.org</button>
+    <button type="button" data-chatgpt-source="apk">Phone APK</button>
+    <button type="button" data-chatgpt-source="manual">Manual</button>
+  </div>
+
+  <button
+    type="button"
+    id="chatgptPasteButton"
+    style="display:none;"
+  >PASTE &amp; TEST DATA</button>
+
+  <div id="chatgptPasteStatus"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var selectedSource = "manual";
+
+  var sourcePanel = document.getElementById("chatgptSourceInput");
+  var pasteButton = document.getElementById("chatgptPasteButton");
+  var status = document.getElementById("chatgptPasteStatus");
+
+  if (!sourcePanel || !pasteButton || !status) return;
+
+  function findDataField() {
+    var fields = document.querySelectorAll("textarea");
+
+    if (fields.length === 1) {
+      return fields[0];
+    }
+
+    for (var i = 0; i < fields.length; i++) {
+      var value = fields[i].value || "";
+      if (value.length > 20 && /[0-9]/.test(value)) {
+        return fields[i];
+      }
+    }
+
+    var largest = null;
+    var largestLength = -1;
+
+    for (var j = 0; j < fields.length; j++) {
+      var len = (fields[j].value || "").length;
+      if (len > largestLength) {
+        largestLength = len;
+        largest = fields[j];
+      }
+    }
+
+    return largest;
+  }
+
+  function setSource(source) {
+    selectedSource = source;
+
+    var buttons = sourcePanel.querySelectorAll(
+      "[data-chatgpt-source]"
+    );
+
+    for (var i = 0; i < buttons.length; i++) {
+      var active =
+        buttons[i].getAttribute("data-chatgpt-source") === source;
+
+      buttons[i].classList.toggle("active", active);
+      buttons[i].setAttribute(
+        "aria-pressed",
+        active ? "true" : "false"
+      );
+    }
+
+    if (source === "manual") {
+      pasteButton.style.display = "none";
+      status.textContent =
+        "Manual input selected. Enter or paste data normally.";
+    } else {
+      pasteButton.style.display = "inline-block";
+
+      if (source === "random") {
+        pasteButton.textContent = "PASTE RANDOM.ORG DATA";
+        status.textContent =
+          "Generate your data at Random.org, copy it, then tap PASTE.";
+      } else {
+        pasteButton.textContent = "PASTE PHONE APK DATA";
+        status.textContent =
+          "Generate data in the APK, tap Copy, then tap PASTE.";
+      }
+    }
+
+    sourcePanel.setAttribute(
+      "data-selected-source",
+      source
+    );
+  }
+
+  var sourceButtons = sourcePanel.querySelectorAll(
+    "[data-chatgpt-source]"
+  );
+
+  for (var i = 0; i < sourceButtons.length; i++) {
+    sourceButtons[i].addEventListener("click", function () {
+      setSource(
+        this.getAttribute("data-chatgpt-source")
+      );
+    });
+  }
+
+  pasteButton.addEventListener("click", async function () {
+    try {
+      if (
+        !navigator.clipboard ||
+        !navigator.clipboard.readText
+      ) {
+        throw new Error(
+          "Clipboard access is not available."
+        );
+      }
+
+      status.textContent = "Reading clipboard...";
+
+      var text = await navigator.clipboard.readText();
+
+      if (!text || !text.trim()) {
+        throw new Error("The clipboard is empty.");
+      }
+
+      var field = findDataField();
+
+      if (!field) {
+        throw new Error(
+          "Could not locate the existing diagnostic data field."
+        );
+      }
+
+      field.value = text;
+
+      field.dispatchEvent(
+        new Event("input", { bubbles: true })
+      );
+
+      field.dispatchEvent(
+        new Event("change", { bubbles: true })
+      );
+
+      var digitCount =
+        (text.match(/[0-9]/g) || []).length;
+
+      status.textContent =
+        "Data loaded from " +
+        (
+          selectedSource === "random"
+            ? "Random.org"
+            : "Phone APK"
+        ) +
+        ". " +
+        digitCount +
+        " digits found.";
+
+      field.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+
+    } catch (error) {
+      console.error(
+        "ChatGPT source input:",
+        error
+      );
+
+      status.textContent =
+        "Could not read the clipboard. " +
+        "Use the normal Paste function instead.";
+    }
+  });
+
+  setSource("manual");
+
+})();
+</script>
+
+<!-- END ChatGPT SOURCE INPUT LAYER -->
+
 </body>
 </html>
