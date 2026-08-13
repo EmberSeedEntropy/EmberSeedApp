@@ -1253,8 +1253,7 @@ var MONERO_WORDLIST = ["abbey","abducts","ability","ablaze","abnormal","abort","
     var hasReview=p.some(function(x){return x<85 && x>=70});
     var hasAnomaly=p.some(function(x){return x<70});
     var score=Math.round(average);
-    if(hasReview) score=Math.min(score,89);
-    if(hasAnomaly) score=Math.min(score,69);
+    
     score=Math.max(1,Math.min(99,score));
     return{score:score,p:p};
   }
